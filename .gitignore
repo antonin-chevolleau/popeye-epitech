@@ -1,5 +1,17 @@
 # cache macOS files
 .DS_Store
+.vscode/
+.idea/
 
 # temporary files
 .tmp
+
+# secrets
+.env
+secrets/
+
+# dependancy and artefacts
+node_modules/
+__pycache__/
+*.pyc
+target/
