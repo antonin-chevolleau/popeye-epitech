@@ -1,0 +1,5 @@
+# cache macOS files
+.DS_Store
+
+# temporary files
+.tmp
