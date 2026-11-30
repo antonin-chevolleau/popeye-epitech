@@ -1,0 +1,27 @@
+# .github/workflows/mirror-epitech.yml
+# Réplique le dépôt perso vers le dépôt de l'organisation Epitech à chaque push.
+
+name: Mirror vers le repo Epitech
+
+on:
+  push:
+    branches: ["**"]
+
+jobs:
+  mirror:
+    # Le workflow est aussi copié côté Epitech : on l'empêche de s'y exécuter.
+    if: github.repository == 'antonin-chevolleau/popeye-epitech'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout complet
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push vers le repo Epitech
+        env:
+          PAT: ${{ secrets.EPITECH_PAT }}
+        run: |
+          git remote add epitech https://x-access-token:${PAT}@github.com/EpitechMscProPromo2029/T-DOP-501-PAR-5-1-popeye-1.git
+          git push epitech HEAD:refs/heads/${{ github.ref_name }} --force
