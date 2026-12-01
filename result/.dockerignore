@@ -1,0 +1,14 @@
+# Fichiers Docker (inutiles dans l'image)
+Dockerfile
+.dockerignore
+
+# Secrets
+.env
+
+# Dépendances installées localement : réinstallées dans l'image
+node_modules/
+npm-debug.log*
+
+# Système et documentation
+.DS_Store
+README.md
