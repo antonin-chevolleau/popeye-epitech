@@ -8,6 +8,8 @@
 
 # secrets
 .env
+.env.*
+!.env.example
 secrets/
 
 # dependancy and artefacts
