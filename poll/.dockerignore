@@ -1,0 +1,16 @@
+# Fichiers Docker (inutiles dans l'image)
+Dockerfile
+.dockerignore
+
+# Secrets
+.env
+
+# Artefacts Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Système et documentation
+.DS_Store
+README.md
