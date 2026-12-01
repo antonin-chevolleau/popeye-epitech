@@ -1,6 +1,10 @@
 services:
   redis:
     image: redis:8
+    restart: unless-stopped
+    init: true
+    networks:
+      - queue
 
   db:
     image: postgres:18
@@ -11,6 +15,10 @@ services:
     volumes:
       - db-data:/var/lib/postgresql
       - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    restart: unless-stopped
+    init: true
+    networks:
+      - database
 
   poll:
     build: ./poll
@@ -20,6 +28,10 @@ services:
       - "127.0.0.1:8080:80"
     depends_on:
       - redis
+    restart: unless-stopped
+    init: true
+    networks:
+      - queue
 
   worker:
     build: ./worker
@@ -33,6 +45,11 @@ services:
     depends_on:
       - redis
       - db
+    restart: unless-stopped
+    init: true
+    networks:
+      - queue
+      - database
 
   result:
     build: ./result
@@ -46,6 +63,14 @@ services:
       - "127.0.0.1:8081:80"
     depends_on:
       - db
+    restart: unless-stopped
+    init: true
+    networks:
+      - database
 
 volumes:
   db-data:
+
+networks:
+  queue:
+  database:
