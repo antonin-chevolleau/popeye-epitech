@@ -2,27 +2,20 @@ services:
   redis:
     image: redis:8
     command:
-      - sh
-      - -c
-      - |
-        p="$$(cat /run/secrets/redis_password)"
-        if [ -z "$$p" ]; then
-          echo "ERREUR : le secret redis_password est vide" >&2
-          exit 1
-        fi
-        exec docker-entrypoint.sh redis-server --requirepass "$$p"
-    secrets:
-      - redis_password
+      [
+        "sh",
+        "-c",
+        'exec docker-entrypoint.sh redis-server --requirepass "$$REDIS_PASSWORD"',
+      ]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD doit être défini dans .env}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD doit être défini dans .env}
     restart: unless-stopped
     init: true
     networks:
       - queue
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          'REDISCLI_AUTH="$$(cat /run/secrets/redis_password)" redis-cli ping',
-        ]
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -32,9 +25,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB doit être défini dans .env}
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER doit être défini dans .env}
-      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
-    secrets:
-      - postgres_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD doit être défini dans .env}
     volumes:
       - db-data:/var/lib/postgresql
       - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
@@ -53,9 +44,7 @@ services:
     build: ./poll
     environment:
       REDIS_HOST: redis
-      REDIS_PASSWORD_FILE: /run/secrets/redis_password
-    secrets:
-      - redis_password
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD doit être défini dans .env}
     ports:
       - "127.0.0.1:8080:80"
     depends_on:
@@ -82,15 +71,12 @@ services:
     build: ./worker
     environment:
       REDIS_HOST: redis
-      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD doit être défini dans .env}
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB doit être défini dans .env}
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER doit être défini dans .env}
-      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
-    secrets:
-      - redis_password
-      - postgres_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD doit être défini dans .env}
     depends_on:
       redis:
         condition: service_healthy
@@ -121,9 +107,7 @@ services:
       POSTGRES_PORT: "5432"
       POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB doit être défini dans .env}
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER doit être défini dans .env}
-      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
-    secrets:
-      - postgres_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD doit être défini dans .env}
     ports:
       - "127.0.0.1:8081:80"
     depends_on:
@@ -152,9 +136,3 @@ volumes:
 networks:
   queue:
   database:
-
-secrets:
-  postgres_password:
-    file: ./secrets/postgres_password.txt
-  redis_password:
-    file: ./secrets/redis_password.txt
