@@ -17,6 +17,8 @@ FROM eclipse-temurin:25-jre
 # Utilisateur système sans privilèges, sans dossier personnel ni shell
 RUN useradd --system --no-create-home --shell /usr/sbin/nologin worker
 
+COPY --chmod=755 secrets-entrypoint.sh /usr/local/bin/secrets-entrypoint.sh
+
 WORKDIR /app
 
 # On ne récupère QUE le jar de l'étape de compilation
@@ -25,4 +27,5 @@ COPY --from=build /build/target/worker-jar-with-dependencies.jar ./worker.jar
 USER worker
 
 EXPOSE 80
+ENTRYPOINT ["/usr/local/bin/secrets-entrypoint.sh"] 
 CMD ["java", "-jar", "worker.jar"]
