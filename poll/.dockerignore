@@ -6,11 +6,11 @@ Dockerfile
 .env
 
 # Artefacts Python
-__pycache__/
-*.pyc
+**/__pycache__/
+**/*.pyc
 .venv/
 venv/
 
 # Système et documentation
-.DS_Store
+**/.DS_Store
 README.md

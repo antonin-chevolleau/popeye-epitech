@@ -10,5 +10,5 @@ node_modules/
 npm-debug.log*
 
 # Système et documentation
-.DS_Store
+**/.DS_Store
 README.md
