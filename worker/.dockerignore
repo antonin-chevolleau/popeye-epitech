@@ -1,0 +1,17 @@
+# Fichiers Docker (inutiles dans l'image)
+Dockerfile
+.dockerignore
+
+# Secrets
+.env
+
+# Résultat de compilation local : recompilé dans l'image
+target/
+
+# Fichiers d'IDE Java
+.idea/
+*.iml
+
+# Système et documentation
+.DS_Store
+README.md
